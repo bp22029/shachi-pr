@@ -1,0 +1,12 @@
+_target_: shachi.env.infoboard.infoboard_env.InfoBoardProbeTask
+# Three budgets x 20 trials = 60 trials per model.
+budgets: [1, 3, 5]
+num_trials: 20
+# Fixed so a run can be reproduced from the config alone (outputs/ is gitignored).
+base_seed: 20260811
+# Board shape: "default" = 5 products x 4 attributes (20 cells),
+# "small" = 3 x 3 (9 cells). At k=5 the budget covers 25% vs 56% of the board.
+layout: default
+# What one tool call reveals: "cell" = get_attribute (one cell),
+# "rowcol" = view_product (a product page) and compare_on (a comparison table).
+granularity: cell

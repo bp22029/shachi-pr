@@ -1,0 +1,17 @@
+_target_: shachi.agent.infoboard.create_agents_toolloop
+num_agents: 1
+# Left empty: scripts/main_toolprobe.py fills it from .env (LLM_MODEL[_n]) or
+# from the command line. Connection details never go into a committed config.
+model: null
+# Temperature 0 would collapse the 20 trials of a cell into one sample, so the
+# probe needs variation. The board order is also shuffled per trial seed.
+temperature: 1.0
+# The loop may run this many turns past k, so exceeding the budget is measured
+# rather than silently truncated.
+over_allowance: 3
+final_answer_mode: structured
+max_connection_retries: 3
+# 予算をプロンプトの指示だけでなくループ側でも強制する。k は独立変数なので、
+# モデルが指示を守らない場合も条件そのものが崩れないよう機械的に制限する。
+# false にすると、プロンプトだけで予算を伝える緩い挙動に戻る。
+enforce_budget: true

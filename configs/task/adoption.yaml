@@ -1,0 +1,16 @@
+_target_: shachi.env.infoboard.adoption_env.AdoptionTask
+# 統合済みの合成人口データ。scripts/build_population.py で作る（data/ は gitignore）。
+population_path: data/synthetic_population_with_bfi2.csv
+# 集団過程を複数ラウンド観察できる規模にする。世帯を分割しないため、実際の人数は
+# 指定値の前後になることがある。
+num_agents: 30
+num_rounds: 4
+# 世帯座標の距離順 m 人。同一世帯は距離0なので自動的に最優先になる。
+num_neighbours: 5
+conditions: [A, B, B_prime, C]
+seeds: [1, 2, 3]
+layout: default
+# 提示する道具。ここから外すと、道具の一覧からもプロンプトの説明からも消える。
+# 私的 = view_product / compare_on、局所的社会 = get_neighbour_choice、
+# マクロ = get_adoption_share。
+tools: [view_product, compare_on, get_neighbour_choice, get_adoption_share]

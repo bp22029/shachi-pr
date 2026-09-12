@@ -1,4 +1,101 @@
 
+# Heterogeneous Information Exploration in LLM-Based Agent-Based Modeling
+
+> **Unofficial research derivative of [SakanaAI/shachi](https://github.com/SakanaAI/shachi)**
+> (Apache-2.0). This project is not affiliated with or endorsed by Sakana AI.
+> The upstream license and commit history are preserved; see [NOTICE.md](NOTICE.md)
+> for the modification boundary.
+
+**Author:** OKAMOTO Takahiro — M1, Shibaura Institute of Technology, Harada Laboratory
+
+日本語: [README.ja.md](README.ja.md)
+
+## Research extension
+
+Shachi provides a common environment/agent interface for LLM-based agent-based
+modeling. This derivative adds an information-board environment for studying a
+separate question: when agents share the same base model, can behavioral
+diversity be influenced by varying how much of that common capability each
+agent may use for information search?
+
+The implementation separates model capability from its exercise. Each agent is
+assigned an exploration budget `k`, measured in information cells it may open
+before making a product choice. The budget is enforced mechanically by the
+agent harness, rather than through persona wording, and every attempted tool
+call is recorded for later analysis.
+
+### Experimental conditions
+
+| Condition | Exploration budget `k` | Purpose |
+| --- | ---: | --- |
+| A | 1 for every agent | Uniform low-search baseline |
+| B | 3 for every agent | Uniform moderate search |
+| B′ | 5 for every agent | Uniform high search |
+| C | Sampled per agent from `{1, 2, 3, 4, 5}` | Heterogeneous search with the same expected budget as B |
+
+The primary B-versus-C comparison holds the expected exploration budget fixed
+while changing how that budget is distributed across agents.
+
+### Information tools
+
+| Tool | Information exposed |
+| --- | --- |
+| `view_product(product)` | All attributes of one product |
+| `compare_on(attribute)` | One attribute across all products |
+| `get_neighbour_choice(index)` | A nearby agent's adopted product |
+| `get_adoption_share()` | Aggregate adoption counts for all products |
+
+The first two tools expose private product information; the latter two expose
+local and aggregate social information. The environment can enable or disable
+them through configuration without changing the agent implementation.
+
+### What this repository adds
+
+| Path | Contents |
+| --- | --- |
+| `src/shachi/env/infoboard/` | Information board, sequential adoption environment, traces, and metrics |
+| `src/shachi/agent/infoboard.py` | Multi-turn function-calling loop with harness-enforced budgets |
+| `configs/` | Hydra configurations for the probe and the four adoption conditions |
+| `scripts/main_toolprobe.py` | Tool-loop capability probe |
+| `scripts/main_adoption.py` | Multi-condition, multi-seed adoption runner |
+| `analysis/*.py` and `scripts/analyze_*.py` | Recomputable post-hoc analysis code |
+| `tests/` | Budget, tracing, environment, metric, and failure-recovery tests |
+
+## Repository boundary
+
+This public repository contains the experimental apparatus, configurations,
+tests, and analysis code. It intentionally does **not** contain model outputs,
+raw traces, result CSVs, figures, result narratives, research-management
+records, credentials, or population data. Findings are reported separately in
+the accompanying research work.
+
+## Quick start
+
+Install the upstream-compatible development environment and run the tests for
+the added tool loop and budget enforcement:
+
+```bash
+uv sync --extra dev
+uv run pytest -q tests/test_budget_enforcement.py tests/test_infoboard_probe.py
+```
+
+To run the information-board probe against an OpenAI-compatible LLM server:
+
+```bash
+cp .env.example .env
+# Fill in LLM_BASE_URL, LLM_API_KEY, and LLM_MODEL in .env.
+uv run scripts/main_toolprobe.py --config-name config_toolprobe llm_server=1
+```
+
+The sequential adoption experiment uses `config_adoption` and additionally
+expects a local population file at
+`data/synthetic_population_with_bfi2.csv`. Source population files and generated
+population data are deliberately excluded from Git. Given compatible local
+source CSVs, `scripts/build_population.py` validates and joins them.
+
+---
+
+# Original Shachi README
 
 <h1 align="center" style="margin:0;"> <div style="display:flex; align-items:center; justify-content:center; gap:20px;"> <img src="docs/orca.png" alt="Shachi icon" width="120"> <h1 align="center">Shachi (鯱)</h1> </div> <div style="margin-top:10px; font-size:1.3em; font-weight:normal;"> Shachi: A Modular, Controllable Framework for LLM-Based Agent-Based Modeling of Emergent Collective Behavior </div> </h1>
 

@@ -1,0 +1,28 @@
+defaults:
+  - _self_
+  - task: adoption
+  - agent: adoption
+
+llm_server: 1
+# LLM 呼び出し1回の上限（秒）。litellm には渡すが守られないので、エージェント側で
+# asyncio.wait_for によって実際に強制する（shachi.agent.infoboard）。
+# 正常な長い生成を許しつつ、応答しない呼び出しを有限時間で打ち切る。
+request_timeout: 180
+# 1回の掃引の実時間上限（分）。0 で無制限。超えた分のランは実行せず記録に残す。
+max_runtime_min: 0
+
+# エージェント1体の判断にかける実時間の上限（秒）。0 で無制限。
+# 呼び出し単位の上限が入ったので、こちらは外側の保険である。1呼び出しが詰まっても
+# 再試行で回復するのが普通で、それでも決着しない判断だけをここで切る。
+# 1判断には最大 k 回の探索と最終回答が含まれるため、単一呼び出しより長く取る。
+max_decision_sec: 900
+# 通信起因の失敗が何体続いたら掃引全体を止めるか。0 で無効。
+# 1体の失敗は記録して先へ進むが、サーバーが落ちている間ずっと走り続けると
+# 「完走したが全員棄権」のランができるため、連続失敗で停止する。
+max_consecutive_failures: 5
+
+output_root: ${oc.env:SHACHI_OUTPUT_ROOT,outputs}
+
+hydra:
+  run:
+    dir: ${output_root}/hydra/${hydra.job.name}/${now:%Y-%m-%d_%H-%M-%S}

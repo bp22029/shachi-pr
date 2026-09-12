@@ -6,6 +6,11 @@ search.sh
 /oasis/log/
 /src/shachi/env/*/dep/*_original
 /README.experiments.scratch.md
+# Modified in this derivative: local-only research files and unpublished
+# outputs are excluded by the additions below.
+
+# 参考文献の PDF 置き場。第三者の著作物なのでコミットしない。
+/paper/
 
 # -- below are for uv
 
@@ -190,3 +195,38 @@ cython_debug/
 
 # macOS system files
 .DS_Store
+
+inference_test.py
+
+# Editor
+.vscode/
+
+# ローカル用の診断・補助スクリプト(コミットしない)
+diag_concurrency.py
+diag_psychobench.py
+view_results.py
+
+# 合成人口データは git 管理しない（元データ・個性付き抜粋・統合結果とも）。
+# 統合は scripts/build_population.py で再現できるので、スクリプトだけを残す。
+data/
+
+# Local research-management instructions and private workspace metadata.
+/AGENTS.md
+/CLAUDE.md
+/.claude/
+/docs/development_environment.ja.md
+/docs/experiment_outputs.ja.md
+/docs/experimental_settings.ja.md
+/docs/exploratory_studies.ja.md
+/docs/llm_server_notes.ja.md
+/docs/notion_cli.ja.md
+/docs/shachi_codebase_guide.html
+/requirements-conda.txt
+/scripts/analyze_seed3_reversal.py
+
+# Keep analysis code public, but keep unpublished results, figures, and
+# result narratives out of the repository.
+/analysis/**/README*.md
+/analysis/**/*.csv
+/analysis/**/*.pdf
+/analysis/**/*.png

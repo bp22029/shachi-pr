@@ -1,0 +1,36 @@
+defaults:
+  - _self_
+  - task: infoboard_probe
+  - agent: infoboard_probe
+
+# Which .env connection pair to use: 1 -> LLM_BASE_URL / LLM_API_KEY / LLM_MODEL,
+# 2 -> LLM_BASE_URL_2 / ..., 3 -> LLM_BASE_URL_3 / ....
+# One run is one model on one server: oMLX evicts models under memory pressure,
+# so interleaving models across servers only buys repeated cold loads.
+llm_server: 1
+
+# Number of trials in flight at once. Keep this at 1 for servers that serialize
+# inference or evict models under memory pressure.
+concurrency: 1
+
+# Seconds before a single LLM call is abandoned. The agent enforces this with
+# asyncio.wait_for because client-level timeouts are not always honoured. A cut
+# call is retried rather than abandoning the trial.
+request_timeout: 120
+
+# Wall-clock minutes per model before the remaining trials are skipped. 0 = no
+# limit. When a backend cannot finish all trials, completed samples and their n
+# are retained. Trials are ordered trial-major so omissions are spread across k.
+max_runtime_min: 70
+
+# Where run directories are written. Defaults to the gitignored outputs/ in the
+# repository. Set the SHACHI_OUTPUT_ROOT environment variable to send them
+# somewhere else -- a synced folder, say, so a machine left running unattended
+# can hand its results back without committing them (outputs/ is gitignored and
+# results are deliberately not committed; the config and the seed are what make
+# a run reproducible).
+output_root: ${oc.env:SHACHI_OUTPUT_ROOT,outputs}
+
+hydra:
+  run:
+    dir: ${output_root}/hydra/${hydra.job.name}/${now:%Y-%m-%d_%H-%M-%S}

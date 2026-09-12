@@ -1,0 +1,16 @@
+_target_: shachi.agent.infoboard.create_agents_toolloop
+num_agents: 1
+model: null
+temperature: 1.0
+over_allowance: 3
+# 自由文の推論を保持し、最後に製品名を読み取る。
+final_answer_mode: text
+max_connection_retries: 3
+# 1回の生成の上限トークン数。null で無制限（サーバー任せ）。
+# 通常の推論を妨げない余裕を持たせつつ、異常に長い生成は
+# finish_reason="length" と途中内容を残して終了させる。
+max_tokens: 10240
+# 予算をプロンプトの指示だけでなくループ側でも強制する。k は独立変数なので、
+# モデルが指示を守らない場合も条件そのものが崩れないよう機械的に制限する。
+# false にすると、プロンプトだけで予算を伝える緩い挙動に戻る。
+enforce_budget: true
